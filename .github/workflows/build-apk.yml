@@ -56,6 +56,8 @@ jobs:
           test -n "$BUILD_SCRIPT" || { echo "ZIP has no scripts/build-apk.sh" >&2; exit 1; }
           PROJECT_ROOT="$(dirname "$(dirname "$BUILD_SCRIPT")")"
           cp -a "$PROJECT_ROOT/." "$GITHUB_WORKSPACE/"
+          # ZIP archives can lose executable bits; restore them before running project scripts.
+          chmod +x scripts/*.sh
           test -f scripts/build-apk.sh
           test -f tools/fwprep/go.mod
           test -s prebuilt/ios-assets.tar
@@ -120,7 +122,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          scripts/gpu-sources.sh reims-vgpu metal2vulkan libadrenotools mesa
+          bash scripts/gpu-sources.sh reims-vgpu metal2vulkan libadrenotools mesa
           cd work/src/reims-vgpu
           rustup toolchain install
           rustup target add aarch64-linux-android
