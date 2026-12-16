@@ -1,7 +1,7 @@
-# Single-job Android APK build for the Nurlan-branded source ZIP.
+# Single-job Android APK build for the Nurlan-branded Astradroid app ZIP.
 # Prebuilt iOS guest payloads are reused; Android kernel/GPU/APK pieces are rebuilt on Ubuntu.
-# This does not add iOS 16 firmware or complete the iOS 16 kernel/ABI port.
-name: Build iDroid APK
+# Includes manifest-driven iOS 16 firmware import; the iOS 16 kernel/ABI port remains incomplete.
+name: Build Astradroid APK
 
 on:
   workflow_dispatch:
@@ -10,13 +10,13 @@ on:
         description: "ZIP filename in the repository root"
         required: true
         type: string
-        default: "iDroid-0.9-S25-NURLAN-BRANDED-ONE-JOB.zip"
+        default: "Astradroid-0.9-S25-NURLAN-IOS16-DARWIN22.zip"
 
 permissions:
   contents: read
 
 concurrency:
-  group: idroid-apk-${{ github.ref }}
+  group: astradroid-apk-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -50,9 +50,9 @@ jobs:
             ls -la "$GITHUB_WORKSPACE" >&2
             exit 1
           }
-          mkdir -p "$RUNNER_TEMP/idroid-source"
-          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/idroid-source"
-          BUILD_SCRIPT=$(find "$RUNNER_TEMP/idroid-source" -type f -path '*/scripts/build-apk.sh' -print -quit)
+          mkdir -p "$RUNNER_TEMP/astradroid-source"
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/astradroid-source"
+          BUILD_SCRIPT=$(find "$RUNNER_TEMP/astradroid-source" -type f -path '*/scripts/build-apk.sh' -print -quit)
           test -n "$BUILD_SCRIPT" || { echo "ZIP has no scripts/build-apk.sh" >&2; exit 1; }
           PROJECT_ROOT="$(dirname "$(dirname "$BUILD_SCRIPT")")"
           cp -a "$PROJECT_ROOT/." "$GITHUB_WORKSPACE/"
@@ -111,6 +111,18 @@ jobs:
           "$RUNNER_TEMP/idroid-python/bin/python" -m pip install meson mako packaging pyyaml
           echo "$RUNNER_TEMP/idroid-python/bin" >> "$GITHUB_PATH"
 
+      - name: Test Darwin 22 ABI compatibility guards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_ios16_darwin22_abi.py
+
+      - name: Test iOS 16 IPSW manifest inspector
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=tools python3 -m unittest discover -s tools -p 'test_inspect_ios16_ipsw.py' -v
+
       - name: Test firmware preparation code
         shell: bash
         run: |
@@ -164,8 +176,8 @@ jobs:
             app/src/dev/idroid/panel/GpuSocPolicy.java tests/android/GpuSocPolicyTest.java
           java -cp build/gpu-tests dev.idroid.panel.GpuSocPolicyTest
           mkdir -p out
-          NAME="iDroid-${GITHUB_REF_NAME//\//-}"
-          if [[ "$GITHUB_REF" != refs/tags/* ]]; then NAME="iDroid-${GITHUB_SHA:0:7}"; fi
+          NAME="Astradroid-${GITHUB_REF_NAME//\//-}"
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then NAME="Astradroid-${GITHUB_SHA:0:7}"; fi
           cp build/apk/idroid.apk "out/$NAME.apk"
           sha256sum "out/$NAME.apk" | tee "out/$NAME.apk.sha256"
           echo "APK ready: out/$NAME.apk"
@@ -173,7 +185,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: iDroid-APK-${{ github.run_number }}
+          name: Astradroid-APK-${{ github.run_number }}
           path: out/*
           if-no-files-found: error
           retention-days: 14
