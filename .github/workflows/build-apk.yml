@@ -57,7 +57,7 @@ jobs:
           PROJECT_ROOT="$(dirname "$(dirname "$BUILD_SCRIPT")")"
           cp -a "$PROJECT_ROOT/." "$GITHUB_WORKSPACE/"
           # ZIP archives can lose executable bits; restore them before running project scripts.
-          chmod +x scripts/*.sh
+          find . -type f -name "*.sh" -exec chmod +x {} +
           test -f scripts/build-apk.sh
           test -f tools/fwprep/go.mod
           test -s prebuilt/ios-assets.tar
