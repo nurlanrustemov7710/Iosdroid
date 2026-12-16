@@ -1,5 +1,6 @@
-# Single-job Android APK build. The source ZIP includes prebuilt Apple guest payloads,
-# so GitHub only needs the standard Ubuntu runner; no separate Xcode job is queued.
+# Single-job Android APK build for the Nurlan-branded source ZIP.
+# Prebuilt iOS guest payloads are reused; Android kernel/GPU/APK pieces are rebuilt on Ubuntu.
+# This does not add iOS 16 firmware or complete the iOS 16 kernel/ABI port.
 name: Build iDroid APK
 
 on:
@@ -9,7 +10,7 @@ on:
         description: "ZIP filename in the repository root"
         required: true
         type: string
-        default: "iDroid-0.9-S25-ONE-JOB-BUILD.zip"
+        default: "iDroid-0.9-S25-NURLAN-BRANDED-ONE-JOB.zip"
 
 permissions:
   contents: read
